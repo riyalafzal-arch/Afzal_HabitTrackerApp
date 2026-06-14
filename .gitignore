@@ -1,0 +1,17 @@
+# Dependencies (this project is dependency-free, but just in case)
+node_modules/
+
+# Logs
+*.log
+npm-debug.log*
+
+# Editor / OS noise
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# Build / coverage output
+dist/
+coverage/

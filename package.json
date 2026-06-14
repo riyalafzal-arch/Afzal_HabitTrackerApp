@@ -1,0 +1,19 @@
+{
+  "name": "afzal-habit-tracker",
+  "version": "1.0.0",
+  "description": "A clean, zero-dependency habit tracker web app with streaks, heatmaps and offline-first local storage.",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node scripts/serve.js",
+    "serve": "node scripts/serve.js",
+    "test": "node --test"
+  },
+  "keywords": [
+    "habit-tracker",
+    "habits",
+    "streaks",
+    "productivity",
+    "vanilla-js"
+  ],
+  "license": "MIT"
+}
