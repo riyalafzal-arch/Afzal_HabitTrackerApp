@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="A clean, offline-first habit tracker with streaks, heatmaps and daily check-ins." />
+  <meta name="theme-color" content="#6366f1" />
+  <title>Habito · Habit Tracker</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✅</text></svg>" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="app">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">✅</span>
+        <div>
+          <h1 class="brand-title">Habito</h1>
+          <p class="brand-sub" id="todayLabel">Today</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" id="exportBtn" title="Export data" aria-label="Export data">⬇</button>
+        <button class="icon-btn" id="importBtn" title="Import data" aria-label="Import data">⬆</button>
+        <button class="icon-btn" id="themeBtn" title="Toggle theme" aria-label="Toggle theme">🌙</button>
+        <input type="file" id="importFile" accept="application/json" hidden />
+      </div>
+    </header>
+
+    <!-- Main views -->
+    <main class="app-main">
+      <!-- TODAY -->
+      <section class="view" id="view-today" data-view="today">
+        <div class="today-hero">
+          <div class="ring-wrap">
+            <svg class="progress-ring" viewBox="0 0 120 120" aria-hidden="true">
+              <circle class="ring-track" cx="60" cy="60" r="52" />
+              <circle class="ring-value" id="ringValue" cx="60" cy="60" r="52" />
+            </svg>
+            <div class="ring-center">
+              <span class="ring-percent" id="ringPercent">0%</span>
+              <span class="ring-caption" id="ringCaption">0 / 0 done</span>
+            </div>
+          </div>
+          <div class="today-summary">
+            <h2 id="greeting">Let's build some habits</h2>
+            <p id="summaryText" class="muted">Check off your habits as you complete them today.</p>
+          </div>
+        </div>
+
+        <div id="todayList" class="habit-list"></div>
+        <div id="todayEmpty" class="empty-state" hidden>
+          <span class="empty-emoji">🌱</span>
+          <h3>Nothing scheduled for today</h3>
+          <p class="muted">Add a habit or adjust an existing habit's schedule.</p>
+          <button class="btn btn-primary" data-add-habit>+ New habit</button>
+        </div>
+      </section>
+
+      <!-- HABITS -->
+      <section class="view" id="view-habits" data-view="habits" hidden>
+        <div class="view-head">
+          <h2>Your habits</h2>
+          <button class="btn btn-primary" data-add-habit>+ New habit</button>
+        </div>
+        <div id="habitsList" class="habit-manage-list"></div>
+        <div id="habitsEmpty" class="empty-state" hidden>
+          <span class="empty-emoji">📋</span>
+          <h3>No habits yet</h3>
+          <p class="muted">Create your first habit to get started.</p>
+          <button class="btn btn-primary" data-add-habit>+ New habit</button>
+        </div>
+
+        <details class="archived-wrap" id="archivedWrap" hidden>
+          <summary>Archived habits</summary>
+          <div id="archivedList" class="habit-manage-list"></div>
+        </details>
+      </section>
+
+      <!-- STATS -->
+      <section class="view" id="view-stats" data-view="stats" hidden>
+        <div class="view-head"><h2>Statistics</h2></div>
+        <div class="stat-cards" id="statCards"></div>
+        <h3 class="section-title">Last 13 weeks</h3>
+        <div id="heatmaps" class="heatmap-grid"></div>
+        <div id="statsEmpty" class="empty-state" hidden>
+          <span class="empty-emoji">📊</span>
+          <h3>No data to chart yet</h3>
+          <p class="muted">Add habits and start checking them off to see your progress.</p>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom navigation -->
+    <nav class="tab-bar" role="tablist">
+      <button class="tab active" data-view-btn="today" role="tab" aria-selected="true">
+        <span class="tab-icon">📅</span><span class="tab-label">Today</span>
+      </button>
+      <button class="tab" data-view-btn="habits" role="tab" aria-selected="false">
+        <span class="tab-icon">🎯</span><span class="tab-label">Habits</span>
+      </button>
+      <button class="tab" data-view-btn="stats" role="tab" aria-selected="false">
+        <span class="tab-icon">📊</span><span class="tab-label">Stats</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Add / edit habit dialog -->
+  <div class="modal-backdrop" id="modalBackdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-head">
+        <h2 id="modalTitle">New habit</h2>
+        <button class="icon-btn" id="modalClose" aria-label="Close">✕</button>
+      </div>
+      <form id="habitForm" class="habit-form">
+        <input type="hidden" id="habitId" />
+
+        <label class="field">
+          <span class="field-label">Name</span>
+          <input type="text" id="habitName" maxlength="60" placeholder="e.g. Drink water" required />
+        </label>
+
+        <div class="field">
+          <span class="field-label">Icon</span>
+          <div class="emoji-picker" id="emojiPicker"></div>
+        </div>
+
+        <div class="field">
+          <span class="field-label">Color</span>
+          <div class="color-picker" id="colorPicker"></div>
+        </div>
+
+        <div class="field">
+          <span class="field-label">Repeat</span>
+          <div class="freq-row">
+            <label class="freq-toggle">
+              <input type="radio" name="freqMode" value="daily" checked />
+              <span>Every day</span>
+            </label>
+            <label class="freq-toggle">
+              <input type="radio" name="freqMode" value="custom" />
+              <span>Specific days</span>
+            </label>
+          </div>
+          <div class="weekday-picker" id="weekdayPicker" hidden></div>
+        </div>
+
+        <div class="modal-foot">
+          <button type="button" class="btn btn-danger-ghost" id="deleteHabitBtn" hidden>Delete</button>
+          <div class="spacer"></div>
+          <button type="button" class="btn btn-ghost" id="cancelBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="saveBtn">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" hidden></div>
+
+  <script src="js/habits-core.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
